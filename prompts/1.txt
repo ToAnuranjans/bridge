@@ -1,0 +1,167 @@
+You are a senior VS Code extension architect. Build an enterprise-grade VS Code AI coding assistant similar to Continue, focused on privacy-first usage with self-hosted/open-source models.
+
+Context:
+We need a VS Code extension that can consume local or company-hosted LLMs such as Ollama, vLLM, LM Studio, or OpenAI-compatible internal gateways. It should support .NET, React, Node.js, and general coding workflows.
+
+Important:
+Use TypeScript.
+Use VS Code Extension API.
+Use Webview for chat UI.
+Do not send code to any public API by default.
+All model endpoints must be configurable.
+Default mode should be privacy-first.
+
+Build the project with the following structure:
+
+/extension
+  /src
+    extension.ts
+    commands/
+    providers/
+    services/
+    webview/
+    security/
+    config/
+    utils/
+  package.json
+  tsconfig.json
+  README.md
+
+Core features for v1:
+
+1. VS Code Sidebar Chat
+- Add an AI assistant icon in Activity Bar.
+- Open a chat panel using Webview.
+- User can ask questions.
+- Assistant response should stream if model supports streaming.
+- Store chat only in memory by default.
+
+2. Selected Code Actions
+Add commands:
+- Explain selected code
+- Refactor selected code
+- Generate unit tests
+- Find bugs
+- Add comments
+- Optimize performance
+
+Each command should:
+- Read selected text from active editor.
+- Detect languageId.
+- Build a structured prompt.
+- Send request to configured model endpoint.
+- Show response in chat panel.
+- Allow inserting response into editor.
+
+3. Model Provider Abstraction
+Create interface:
+
+interface ModelProvider {
+  name: string;
+  chat(request: ChatRequest): AsyncIterable<ChatChunk>;
+}
+
+Implement providers:
+- OllamaProvider using /api/chat
+- OpenAICompatibleProvider using /v1/chat/completions
+- InternalGatewayProvider using configurable URL and API key
+
+Do not hardcode public OpenAI/Anthropic endpoints.
+
+4. Configuration
+Add VS Code settings:
+- aiAssistant.provider
+- aiAssistant.model
+- aiAssistant.endpointUrl
+- aiAssistant.apiKey
+- aiAssistant.enableTelemetry default false
+- aiAssistant.allowWorkspaceIndexing default false
+- aiAssistant.maxContextCharacters default 20000
+- aiAssistant.enableSecretRedaction default true
+
+5. Privacy and Security
+Implement:
+- Secret redaction before sending prompts
+- Detect API keys, JWTs, passwords, connection strings, private keys
+- Warn user if endpoint is external/public
+- No telemetry by default
+- No prompt logging by default
+- No file upload unless explicitly selected
+- Workspace indexing disabled by default
+- Add allowlist for endpoint domains
+
+6. Prompt Builder
+Create reusable prompt templates:
+- explainCode
+- refactorCode
+- generateTests
+- findBugs
+- performanceReview
+- architectureReview
+
+Prompt should include:
+- language
+- file path relative to workspace
+- selected code
+- user instruction
+- enterprise-safe instruction not to invent dependencies
+
+7. Chat Context
+Support:
+- selected code as context
+- current file as context only with confirmation
+- multiple manually attached files later
+- max context trimming
+
+8. UI
+Webview should include:
+- chat input
+- response markdown rendering
+- copy button
+- insert into editor button
+- provider/model display
+- warning badge when endpoint is not localhost/internal
+
+9. Error Handling
+Handle:
+- model server unavailable
+- timeout
+- bad endpoint
+- invalid model
+- malformed response
+- streaming failure
+- empty selection
+
+10. Enterprise Readiness
+Add:
+- README with setup guide
+- architecture diagram in markdown
+- privacy model explanation
+- admin policy recommendations
+- sample settings.json
+- sample Ollama setup
+- sample internal gateway setup
+
+Implementation quality:
+- Use clean architecture.
+- Keep providers decoupled from VS Code APIs.
+- Add TypeScript types.
+- Add comments only where useful.
+- Make code production-quality.
+- Avoid unnecessary dependencies.
+- Provide runnable project.
+
+First deliver:
+1. Complete project scaffold.
+2. package.json commands.
+3. Working sidebar chat.
+4. Ollama provider.
+5. Selected code explain command.
+6. README explaining how to run/debug the extension.
+
+Then extend to:
+1. OpenAI-compatible provider.
+2. Secret redaction.
+3. More commands.
+4. Streaming responses.
+5. Endpoint safety warning.
